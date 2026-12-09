@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre-visit MVP system design</title>
+<meta name="claude:search" content="A one-page system design for a web-based pre-visit intake and triage MVP, drawn as a faceted chart. Eight small panels show each part of the system — patient experience, conversation engine, triage, clinical content, clinician output, voice, research voice capture, trust and operations — with every component placed on a phase timeline and coloured by who decides: rules, LLM, a human, or a vendor. A flow diagram above shows how a patient answer moves through the system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, exact, calm — a methods figure from a journal, not a pitch deck.
+   IDEA: a scientific plate — one flow figure with leader labels, then eight faceted panels sharing one axis.
+   PICTURE: the patient-to-summary flow with the LLM fenced off to one side, then small multiples of phase bars.
+   COLOUR and TYPE: white / night ground, ink, prussian = rules, carmine = LLM, ochre = human sign-off, slate = vendor. Literata.
+   LAYOUT: title + flow figure; facet grid 2–4 columns sharing the phase axis; decisions table; sources line. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5a6170,#9aa2b2);
+--rule:light-dark(#e3e6ec,#262b35);--panel:light-dark(#fafbfc,#151922);
+--det:light-dark(#0b4f8a,#5aa7ea);--llm:light-dark(#c1121f,#ff6b73);--hum:light-dark(#a86b00,#e3a838);--ven:light-dark(#596678,#a3afc0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;font-weight:600;margin:0 0 12px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;font-weight:600;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:70ch;color:var(--mute);margin:0 0 24px}
+figure{margin:0}figcaption{color:var(--mute);font-size:14px;margin-top:8px;max-width:80ch}
+.flow svg{width:100%;height:auto;display:block;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:20px 0 8px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:10px;border-radius:2px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:20px;margin-top:12px}
+.facet{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px 16px 12px}
+.facet h3{font-size:17px;margin:0 0 2px;font-weight:600}
+.facet p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.axis,.row{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:10px;align-items:center}
+.axis{font-size:13px;color:var(--mute);border-bottom:1px solid var(--rule);padding-bottom:4px;margin-bottom:4px}
+.ticks{display:grid;grid-template-columns:repeat(4,1fr)}
+.ticks span{border-left:1px dashed var(--rule);padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{font-size:14px;padding:3px 0}
+.row .lbl{line-height:1.25}
+.track{position:relative;height:14px;background-image:linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:25% 100%}
+.bar{position:absolute;top:2px;height:10px;border-radius:2px}
+.bar.pre{opacity:.35}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600}
+td:first-child{white-space:nowrap;font-weight:600}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:var(--det)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.axis,.row{grid-template-columns:minmax(0,52%) minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+  <h1>Dynamic content, deterministic runtime: the pre-visit MVP in eight facets</h1>
+  <p class="lede">The protocol content changes through a signed, physician-reviewed release pipeline. Each session follows one fixed path: rules choose the next question and set the triage. An LLM only turns free speech into proposed answers, which the patient confirms. ElevenLabs serves as the ears and the mouth, never as the brain.</p>
+
+  <figure class="flow">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="Flow: the patient answers by typing or by voice through ElevenLabs speech-to-text. Answers go to the deterministic engine, which picks the next question and runs triage after every answer. An LLM side lane may only propose answers for confirmation. Output is a one-screen clinician summary, ready for FHIR. Research voice is collected after approval into an isolated store.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+      </defs>
+      <g font-family="Literata, Georgia, serif" font-size="13" fill="currentColor">
+        <!-- patient -->
+        <rect x="10" y="120" width="150" height="70" rx="6" fill="none" stroke="currentColor"/>
+        <text x="85" y="150" text-anchor="middle" font-weight="600">Patient (web)</text>
+        <text x="85" y="170" text-anchor="middle">typed or voice</text>
+        <!-- elevenlabs -->
+        <rect x="10" y="20" width="150" height="62" rx="6" fill="none" stroke="var(--ven)" stroke-width="2"/>
+        <text x="85" y="46" text-anchor="middle" font-weight="600" fill="var(--ven)">ElevenLabs</text>
+        <text x="85" y="65" text-anchor="middle">Scribe STT · TTS clips</text>
+        <line x1="70" y1="118" x2="70" y2="86" stroke="var(--ven)" marker-end="url(#ah)" color="var(--ven)"/>
+        <line x1="100" y1="86" x2="100" y2="118" stroke="var(--ven)" marker-end="url(#ah)" color="var(--ven)"/>
+        <text x="110" y="104" font-size="12">transcript → patient edits</text>
+        <!-- engine -->
+        <rect x="250" y="100" width="300" height="110" rx="6" fill="none" stroke="var(--det)" stroke-width="2.5"/>
+        <text x="400" y="126" text-anchor="middle" font-weight="600" fill="var(--det)">Deterministic engine</text>
+        <text x="400" y="148" text-anchor="middle">signed pack@hash → frontier FSM</text>
+        <text x="400" y="167" text-anchor="middle">picks the next question</text>
+        <text x="400" y="190" text-anchor="middle" font-weight="600" fill="var(--det)">rules triage after every answer</text>
+        <line x1="162" y1="155" x2="246" y2="155" stroke="currentColor" marker-end="url(#ah)"/>
+        <text x="204" y="147" text-anchor="middle" font-size="12">answer</text>
+        <path d="M250 196 C 210 230, 170 230, 160 196" fill="none" stroke="currentColor" marker-end="url(#ah)"/>
+        <text x="205" y="244" text-anchor="middle" font-size="12">next question</text>
+        <!-- llm lane -->
+        <rect x="250" y="258" width="300" height="60" rx="6" fill="none" stroke="var(--llm)" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="400" y="282" text-anchor="middle" font-weight="600" fill="var(--llm)">LLM (fenced)</text>
+        <text x="400" y="301" text-anchor="middle">narrative → proposed answers + spans</text>
+        <line x1="380" y1="256" x2="380" y2="214" stroke="var(--llm)" marker-end="url(#ah)" color="var(--llm)"/>
+        <text x="372" y="240" text-anchor="end" font-size="12" fill="var(--llm)">CONFIRM steps only</text>
+        <!-- red -->
+        <rect x="610" y="20" width="170" height="62" rx="6" fill="none" stroke="var(--llm)" stroke-width="2"/>
+        <text x="695" y="46" text-anchor="middle" font-weight="600">RED takeover</text>
+        <text x="695" y="65" text-anchor="middle">verbatim script · 112 / staff</text>
+        <line x1="520" y1="98" x2="606" y2="60" stroke="currentColor" marker-end="url(#ah)"/>
+        <!-- review -->
+        <rect x="610" y="120" width="170" height="70" rx="6" fill="none" stroke="var(--hum)" stroke-width="2"/>
+        <text x="695" y="148" text-anchor="middle" font-weight="600" fill="var(--hum)">Patient review</text>
+        <text x="695" y="168" text-anchor="middle">tap per section</text>
+        <line x1="552" y1="155" x2="606" y2="155" stroke="currentColor" marker-end="url(#ah)"/>
+        <!-- clinician -->
+        <rect x="830" y="120" width="160" height="70" rx="6" fill="none" stroke="currentColor"/>
+        <text x="910" y="148" text-anchor="middle" font-weight="600">Clinician screen</text>
+        <text x="910" y="168" text-anchor="middle">linked evidence</text>
+        <line x1="782" y1="155" x2="826" y2="155" stroke="currentColor" marker-end="url(#ah)"/>
+        <rect x="830" y="20" width="160" height="62" rx="6" fill="none" stroke="currentColor" stroke-dasharray="3 4"/>
+        <text x="910" y="46" text-anchor="middle" font-weight="600">EHR (later)</text>
+        <text x="910" y="65" text-anchor="middle">FHIR QR + Composition</text>
+        <line x1="910" y1="118" x2="910" y2="86" stroke="currentColor" stroke-dasharray="3 4" marker-end="url(#ah)"/>
+        <!-- research -->
+        <rect x="610" y="248" width="380" height="70" rx="6" fill="none" stroke="var(--hum)" stroke-dasharray="6 4"/>
+        <text x="800" y="274" text-anchor="middle" font-weight="600">Research voice (opt-in, after approval)</text>
+        <text x="800" y="294" text-anchor="middle">fixed passage · read-back · isolated, no linkage</text>
+        <line x1="695" y1="192" x2="695" y2="244" stroke="currentColor" stroke-dasharray="3 4" marker-end="url(#ah)"/>
+      </g>
+    </svg>
+    <figcaption>One answer's path. Only rules move the patient forward or raise a RED. The LLM can only create confirmation steps. Approval and research consent are separate acts.</figcaption>
+  </figure>
+</section>
+
+<section class="band">
+  <h2>Eight facets, one shared phase axis</h2>
+  <p class="lede">Phases: MVP-0 typed intake, MVP-1 voice, MVP-2 research voice, then post-MVP. Each panel is one part of the system. A bar starts at the phase in which that component ships. Its colour says who decides in that component. A faded bar is preparation work that must be done before the phase in which the component is used.</p>
+  <div class="legend" id="legend"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="band">
+  <h2>The decisions that hold the design together</h2>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody id="dec"></tbody>
+  </table>
+  </div>
+</section>
+
+<section class="band src">
+  <p>Full design, research citations and the extraction list are in <code>docs/design/previsit-mvp/SYSTEM_DESIGN.md</code> in the repository. Key evidence:
+  <a href="https://doi.org/10.1038/s41591-025-04176-7">Tao 2026, Nat Med RCT (−28.7 % consult time)</a> ·
+  <a href="https://pubmed.ncbi.nlm.nih.gov/41663592/">Bean 2026, Nat Med (LLM-assisted disposition no better than control)</a> ·
+  <a href="https://doi.org/10.2196/55099">Omaolo rules-based triage, 97.6 % safe</a> ·
+  <a href="https://support.abridge.com/hc/en-us/articles/30235128433811-Verify-a-Note-With-Linked-Evidence">Abridge Linked Evidence</a> ·
+  <a href="https://elevenlabs.io/docs/eleven-agents/legal/hipaa">ElevenLabs zero-retention / BAA</a> ·
+  <a href="https://physionet.org/content/b2ai-voice/4.0.0/">Bridge2AI-Voice consent model</a>.</p>
+</section>
+
+<script>
+{
+const C={det:'var(--det)',llm:'var(--llm)',hum:'var(--hum)',ven:'var(--ven)'};
+const LBL={det:'Rules / deterministic code',llm:'LLM-assisted (proposals only)',hum:'Human sign-off or decision',ven:'Vendor (ElevenLabs, hosted LLM)'};
+const PH=['MVP-0','MVP-1','MVP-2','Post'];
+// [label, start phase 0-3, kind, prep?]
+const F=[
+ {t:'Patient experience',d:'Web PWA reached from a trusted SMS link; no app install.',r:[
+  ['Hospital-branded SMS + OTP',0,'det'],['Who-for gate (adults only)',0,'det'],['Two-screen B1 consent',0,'hum'],
+  ['Open narrative, about 90 s',0,'det'],['Evet / Hayır / Bilmiyorum / Anlamadım',0,'det'],['Resume link, 7 days',0,'det'],
+  ['Voice ⇄ typed switch',1,'det'],['Day-of-visit re-check',3,'det']]},
+ {t:'Conversation engine',d:'Frontier FSM over 9 priority classes; the order comes from the pack, not from a model.',r:[
+  ['Pack resolve, pinned to a hash',0,'det'],['Frontier FSM picks the next step',0,'det'],['Narrative → proposed answers',0,'llm'],
+  ['Proposal → one-tap CONFIRM',0,'det'],['Red-flag mention arms a probe',0,'det'],['Universal block, asked early',0,'det']]},
+ {t:'Triage',d:'Three-valued rules; the highest level wins; RED is verbatim and depends on location.',r:[
+  ['Life-threat set, always on',0,'det'],['Pack red-flag rules',0,'det'],['Unknown → data gap, never "no"',0,'det'],
+  ['RED takeover: REMOTE vs ON_SITE',0,'det'],['Staff alert, inbox in 60 s or less',0,'hum'],['YELLOW_REVIEW candidates',0,'llm'],
+  ['Shadow pilot vs nurse EK-4',0,'hum']]},
+ {t:'Clinical content: "up to date"',d:'Content can be released without a code deploy, and every release is signed.',r:[
+  ['Physician authoring',0,'hum',1],['Independent second review (EM for RED)',0,'hum'],['Goldens + near-miss + negation',0,'det'],
+  ['Sign → canary → active',0,'det'],['Weekly near-miss review',0,'hum'],['Guideline-watch job',3,'det'],['Paediatric and pregnancy packs',3,'hum']]},
+ {t:'Clinician output',d:'One screen, readable in about 60 seconds; topics to discuss, never diagnoses.',r:[
+  ['Triage band + rule + evidence',0,'det'],['Safety strip, never collapsed',0,'det'],['Linked evidence to patient words',0,'det'],
+  ['HPI prose from the structured note',0,'llm'],['Topics to discuss (5 or fewer)',0,'llm'],['FHIR QR + Composition built',0,'det'],['EHR / e-Nabız send',3,'det']]},
+ {t:'Voice',d:'ElevenLabs is the ears and the mouth; the engine stays the brain.',r:[
+  ['Turkish ASR evaluation set (HB-C10)',0,'hum',1],['Scribe RT, browser-direct token',1,'ven'],['Transcript edit before submit',1,'det'],
+  ['Red-flag answers confirmed by tap',1,'det'],['Pre-synthesised TTS clips',1,'ven'],['Second STT adapter behind a flag',1,'ven'],['Self-hosted swap',3,'det']]},
+ {t:'Research voice',d:'After approval only, opt-in, off by default, isolated store.',r:[
+  ['KAEK ethics + DPIA',1,'hum',1],['Separate consent screen',2,'hum'],['Fixed Turkish reading passage',2,'det'],
+  ['Optional summary read-back',2,'det'],['Isolated project, no linkage key',2,'det'],['Withdrawal code + tombstone',2,'det'],['Suppressed after RED or sensitive flag',2,'det']]},
+ {t:'Trust and operations',d:'Consent, audit and privacy are built in from the first commit.',r:[
+  ['Consent ledger, hash-bound texts',0,'det'],['Hash-chained audit',0,'det'],['Envelope encryption',0,'det'],
+  ['No-PHI funnel telemetry',0,'det'],['Hazard log + safety officer',0,'hum'],['DPA / ZRM / KVKK transfer',0,'ven',1],['MDR class opinion',3,'hum']]}
+];
+const D=[
+ ['Question order','Deterministic FSM from signed packs','Adaptive and LLM questioning asked fewer red flags (Sutaria 2025); MediQ found prompting LLMs to ask questions makes them worse'],
+ ['Triage','Rules engine only; LLM at most YELLOW_REVIEW','LLM triage under-triages 5–36 % on real ED data; LLM-assisted disposition was no better than control (Bean 2026)'],
+ ['"Dynamic"','Versioned content plus narrative pre-fill with confirm','Feels adaptive without changing the safety path; old sessions can be replayed against new packs'],
+ ['Voice','ElevenLabs Scribe + TTS building blocks, not Agents','Agents gives the turn loop to an LLM, so verbatim questions and RED scripts are no longer guaranteed'],
+ ['Approval','Tap per section, with TTS "read it to me"','Reading aloud is not verification, and it excludes low-literacy and older patients'],
+ ['Research voice','Separate opt-in after approval, isolated store','Voice is biometric plus health data; Bridge2AI separates consent to collect from consent to share'],
+ ['Output','One-screen summary now; FHIR-ready model','Abridge-style linked evidence; the existing mappers produce a Composition and a QuestionnaireResponse'],
+ ['First packs','Adults: chest pain, headache, fever/respiratory, abdominal pain','Highest consequence and highest volume; children routed out until a paediatrician signs a pack']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('legend').innerHTML=Object.keys(LBL).map(k=>`<span><i class="sw" style="background:${C[k]}"></i>${esc(LBL[k])}</span>`).join('')+`<span><i class="sw" style="background:var(--mute);opacity:.35"></i>Preparation before use</span>`;
+const axis=`<div class="axis"><span>Component</span><div class="ticks">${PH.map(p=>`<span title="${esc(p)}">${esc(p)}</span>`).join('')}</div></div>`;
+document.getElementById('grid').innerHTML=F.map(f=>`<article class="facet"><h3>${esc(f.t)}</h3><p>${esc(f.d)}</p>${axis}${
+ f.r.map(([l,s,k,prep])=>{const left=(prep?Math.max(s-1,0):s)*25;const pre=prep&&s>0?`<i class="bar pre" style="left:${(s-1)*25}%;width:25%;background:${C[k]}"></i>`:'';
+  return `<div class="row"><span class="lbl">${esc(l)}</span><div class="track">${pre}<i class="bar" style="left:${s*25}%;width:${100-s*25}%;background:${C[k]}"></i></div></div>`}).join('')
+}</article>`).join('');
+document.getElementById('dec').innerHTML=D.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
