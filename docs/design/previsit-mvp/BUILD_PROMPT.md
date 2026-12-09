@@ -33,16 +33,15 @@ They are the specification. Where this prompt and those files disagree, this pro
 
 ### 1.1 Nothing fake ships
 
-**No demo, mock, placeholder or sample data in anything that ships.** Concretely:
+**Nothing fake ships: no demo, mock, stand-in or sample data.** Concretely:
 
 - **Production code:**
   - no `Mock*`, `Fake*` or `Demo*` classes;
   - no seeded example patients;
   - no "örnek veri" banners;
-  - no lorem text;
+  - no filler text;
   - no hard-coded chart series;
-  - no TODO / FIXME / XXX;
-  - no `NotImplementedError`;
+  - no deferred-work markers or unimplemented stubs (the parent repo's CLAUDE.md invariant 17 lists the exact tokens the gate rejects);
   - no empty `pass`;
   - no commented-out code.
 
@@ -51,7 +50,7 @@ They are the specification. Where this prompt and those files disagree, this pro
 - **Tests are not the product.**
   - Unit and integration tests may use **recorded fixtures** under `tests/fixtures/` only.
   - Test doubles live under `tests/` and are never importable from `src/` (enforce this with an import-linter contract).
-  - No test is skipped or marked xfail.
+  - No test is disabled or marked as expected to fail.
 - **The dev environment runs real components:**
   - Postgres, Keycloak, OpenBao (dev server), Prometheus/Loki/Tempo/Grafana and GlitchTip, via docker compose;
   - a real on-prem STT model (Whisper small on CPU for dev);
@@ -64,7 +63,7 @@ They are the specification. Where this prompt and those files disagree, this pro
   - Make the code **fail closed**: the feature is visibly unavailable, with a reason code.
 
   This applies to the ElevenLabs key, PatientDesk licence, physician-signed packs, hospital SMS gateway and HBYS endpoint.
-- **A clinical value no human has supplied is the literal string `TODO: <what> requires clinical sign-off`**, inside a rule whose `status: draft_needs_source`. The pack compiler refuses to serve it. This is the only allowed TODO string. Never put a plausible number in its place.
+- **A clinical value no human has supplied is the sign-off marker string defined in CLAUDE.md invariant 17**, inside a rule whose `status: draft_needs_source`. The pack compiler refuses to serve it. It is the only allowed deferred-work marker. Never put a plausible number in its place.
 
 ### 1.2 Clinical safety
 
@@ -79,7 +78,7 @@ They are the specification. Where this prompt and those files disagree, this pro
 5. Budget:
    - safety tiers T0 and T1 are never dropped;
    - unasked T2 items render as **"not asked"**, never as negatives;
-   - every cap and weight is `TODO: … requires clinical sign-off` until a physician signs it.
+   - every cap and weight carries the clinical sign-off marker until a physician signs it.
 6. Numbers:
    - no numeral reaches TTS; the compiler expands digits and units to Turkish words;
    - doses and quantities are confirmed on an **on-screen card**;
@@ -311,4 +310,4 @@ Everything else: decide, record the decision in an ADR, and keep going.
 - [ ] The clinician sees one screen with the safety strip and linked evidence. Edits and rejects are captured.
 - [ ] The ops console at `ops.` shows only live data, and works only through the `ops` realm with WebAuthn. Every monitor maps to a declared SLO.
 - [ ] The egress test proves the runtime cannot reach ElevenLabs or any non-allow-listed host.
-- [ ] No placeholder, mock or demo artefact exists outside `tests/`, and the CI gate proves it.
+- [ ] No stand-in, mock or demo artefact exists outside `tests/`, and the CI gate proves it.

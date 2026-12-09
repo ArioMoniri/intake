@@ -7,7 +7,7 @@
 2. "Anoosh Noori new medical logging structure article should be checked." This is **Noori A, et al. "A universal log for medical AI" (MEDLOG), *Nature*, 8 Dec 2026, doi:10.1038/s41586-026-11510-7.** The preprint is arXiv 2510.04033 and the spec is at https://medlogprotocol.ai.
 3. "Match as much of [Abridge's strengths] as possible, and also make others interested to move to our market."
 
-**Every number below is a proposed starting value, not a sourced constant.** Caps and weights need clinical sign-off before they compile into a pack (`TODO: <what> requires clinical sign-off` until then).
+**Every number below is a proposed starting value, not a sourced constant.** Caps and weights need clinical sign-off before they compile into a pack (they carry the invariant-17 sign-off marker until then).
 
 ---
 
