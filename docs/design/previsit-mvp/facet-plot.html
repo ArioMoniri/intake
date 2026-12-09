@@ -144,12 +144,12 @@ td:first-child{white-space:nowrap;font-weight:600}
 </section>
 
 <section class="band src">
-  <p>Full design and citations are in <code>docs/design/previsit-mvp/SYSTEM_DESIGN.md</code> and <code>ROUND2_ADAPTIVE_DESIGN.md</code> in the repository. Key evidence:
+  <p>Full design and citations are in <code>docs/design/previsit-mvp/SYSTEM_DESIGN.md</code> and <code>ROUND2_ADAPTIVE_DESIGN.md</code> and <code>ROUND3_BUDGET_LOG_MARKET.md</code> in the repository. Key evidence:
   <a href="https://doi.org/10.1038/s41591-025-04176-7">Tao 2026, Nat Med RCT (−28.7 % consult time)</a> ·
   <a href="https://pubmed.ncbi.nlm.nih.gov/41663592/">Bean 2026, Nat Med (LLM-assisted disposition no better than control)</a> ·
   <a href="https://doi.org/10.2196/55099">Omaolo rules-based triage, 97.6 % safe</a> ·
   <a href="https://support.abridge.com/hc/en-us/articles/30235128433811-Verify-a-Note-With-Linked-Evidence">Abridge Linked Evidence</a> ·
-  <a href="https://arxiv.org/abs/2608.09861">AMIE Talker/Planner split</a> ·
+  <a href="https://arxiv.org/abs/2608.09861">AMIE Talker/Planner split</a> · <a href="https://doi.org/10.1038/s41586-026-11510-7">MEDLOG, Nature 2026</a> ·
   <a href="https://physionet.org/content/b2ai-voice/4.0.0/">Bridge2AI-Voice consent model</a>.</p>
 </section>
 
@@ -162,12 +162,12 @@ const PH=['MVP-0','MVP-1','MVP-2','Post'];
 const F=[
  {t:'Patient experience',d:'Web PWA reached from a trusted SMS link; no app install.',r:[
   ['Hospital-branded SMS + OTP',0,'det'],['Who-for gate (adults only)',0,'det'],['Two-screen B1 consent',0,'hum'],
-  ['Open narrative, about 90 s',0,'det'],['Evet / Hayır / Bilmiyorum / Anlamadım',0,'det'],['Resume link, 7 days',0,'det'],
+  ['Open narrative, about 90 s',0,'det'],['Evet / Hayır / Bilmiyorum / Anlamadım',0,'det'],['Resume link, 7 days',0,'det'],['Progress bar · Atla · Yoruldum, bitir',0,'det'],
   ['Voice ⇄ typed switch',1,'det'],['Day-of-visit re-check',3,'det']]},
  {t:'Conversation engine',d:'Constrained Adaptive Frontier: rules decide what may be asked, a ranker decides what comes next.',r:[
   ['Department gate → signed pack',0,'det'],['Fixed core + dept red flags first',0,'det'],['Narrative → proposals + module pull',0,'llm'],
   ['Proposal → one-tap CONFIRM',0,'det'],['Ranker in shadow (static served)',0,'llm'],['Planner adds detail, never removes',0,'llm'],
-  ['Adaptive vs fixed A/B',1,'hum'],['Safety properties P1–P10 in CI',0,'det']]},
+  ['Adaptive vs fixed A/B',1,'hum'],['Time + fatigue budget (safety never dropped)',0,'det'],['Safety properties P1–P15 in CI',0,'det']]},
  {t:'Triage',d:'Three-valued rules; the highest level wins; RED is verbatim and depends on location.',r:[
   ['Life-threat set, always on',0,'det'],['Pack red-flag rules',0,'det'],['Unknown → data gap, never "no"',0,'det'],
   ['RED takeover: REMOTE vs ON_SITE',0,'det'],['Staff alert, inbox in 60 s or less',0,'hum'],['YELLOW_REVIEW candidates',0,'llm'],
@@ -185,7 +185,7 @@ const F=[
   ['Non-interventional ethics + DPIA',1,'hum',1],['Separate consent screen',2,'hum'],['Fixed Turkish reading passage',2,'det'],
   ['Optional summary read-back',2,'det'],['Isolated project, no linkage key',2,'det'],['Withdrawal code + tombstone',2,'det'],['Suppressed after RED or sensitive flag',2,'det']]},
  {t:'Trust and operations',d:'Consent, audit and privacy are built in from the first commit.',r:[
-  ['Consent ledger, hash-bound texts',0,'det'],['Hash-chained audit',0,'det'],['Envelope encryption',0,'det'],
+  ['Consent ledger, hash-bound texts',0,'det'],['Hash-chained audit',0,'det'],['MEDLOG record per AI call',0,'det'],['Envelope encryption',0,'det'],
   ['No-PHI funnel telemetry',0,'det'],['Hazard log + safety officer',0,'hum'],['In-hospital data path (SBYS m.16)',0,'det'],['KAEK + TİTCK if triage shown',3,'hum']]}
 ];
 const D=[
@@ -194,6 +194,8 @@ const D=[
  ['Triage','Rules engine only; LLM at most YELLOW_REVIEW','LLM triage under-triages 5–36 % on real ED data; LLM-assisted disposition was no better than control (Bean 2026)'],
  ['"Dynamic"','Next question depends on answers; required items always covered','Order and detail adapt; the stop rule is coverage-based and every model output is a replayable event'],
  ['Voice','On-prem STT; ElevenLabs build-time clips only','SBYS m.16 keeps health data in Türkiye; no hyperscaler has an in-country GPU region today'],
+ ['Length','~7 min median typed; soft cap 12 min; budget shrinks with fatigue','Answer quality drops before people quit (Krosnick); safety items are never budget-gated, unasked detail goes to the clinician as topics'],
+ ['Logging','MEDLOG fields + our hash chain, on-prem','Nature 2026 standard co-authored by Epic, DeepMind, Microsoft; gives hospitals an AI audit trail and outcome links'],
  ['Approval','Tap per section, with TTS "read it to me"','Reading aloud is not verification, and it excludes low-literacy and older patients'],
  ['Research voice','Separate opt-in after approval, isolated store','Voice is biometric plus health data; Bridge2AI separates consent to collect from consent to share'],
  ['Output','One-screen summary now; FHIR-ready model','Abridge-style linked evidence; the existing mappers produce a Composition and a QuestionnaireResponse'],
