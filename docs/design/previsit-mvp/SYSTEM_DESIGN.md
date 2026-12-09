@@ -139,8 +139,11 @@ Full citations are in §12.
 
 ```python
 class SpeechToText(Protocol):
-    def mint_client_token(self, session_id: str) -> ClientSttGrant: ...      # browser → Scribe directly
-    async def stream(self, audio: AsyncIterator[bytes], lang: str) -> AsyncIterator[TranscriptEvent]: ...  # relay fallback
+    def mint_client_token(self, session_id: str) -> ClientSttGrant: ...  # browser → Scribe directly
+    async def stream(
+        self, audio: AsyncIterator[bytes], lang: str
+    ) -> AsyncIterator[TranscriptEvent]: ...  # relay fallback
+
 
 class TextToSpeech(Protocol):
     def synthesize(self, text_tr: str, voice_id: str) -> bytes: ...
