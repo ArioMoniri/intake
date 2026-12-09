@@ -1,5 +1,11 @@
 # Önvizit web MVP: dynamic pre-visit history and deterministic triage — system design
 
+> **Superseded in part by [`ROUND2_ADAPTIVE_DESIGN.md`](ROUND2_ADAPTIVE_DESIGN.md):**
+> - Questions are now chosen adaptively inside a rules-computed frontier (CAF), with department packs. This replaces §4.2.
+> - Patient speech and all LLMs now run on-prem. ElevenLabs is used only for build-time TTS of question text. This replaces the browser→Scribe path in §3 and §0.
+>
+> The rest of this document still stands.
+
 **Status:** proposal (research + design), 9 Dec 2026. Not an ADR. Nothing in this document changes the behaviour of this repo.
 **Scope asked for:** a web app (no native app) that only (1) takes a dynamic, up-to-date pre-visit history by voice or typing, (2) triages deterministically, (3) shows a clinician-ready summary on screen (EHR send comes later), and (4) optionally collects consented voice for research. It will start on a new branch or repo, using this repo as its foundation.
 **Method:** a structural analysis of this repo; two research scans (literature and regulation, competitors); three independent reviews (staff engineer, clinician panel of an emergency and a family physician, patient UX/QA tester). Their conclusions are merged below. Where they disagreed, the decision and the reason are stated.

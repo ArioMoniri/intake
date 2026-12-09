@@ -55,11 +55,11 @@ td:first-child{white-space:nowrap;font-weight:600}
 </head>
 <body>
 <section class="band">
-  <h1>Dynamic content, deterministic runtime: the pre-visit MVP in eight facets</h1>
-  <p class="lede">The protocol content changes through a signed, physician-reviewed release pipeline. Each session follows one fixed path: rules choose the next question and set the triage. An LLM only turns free speech into proposed answers, which the patient confirms. ElevenLabs serves as the ears and the mouth, never as the brain.</p>
+  <h1>Adaptive inside guardrails: the pre-visit MVP in eight facets</h1>
+  <p class="lede">The department picks a signed pack. A fixed core and the department red flags always run first. After that, each next question depends on earlier answers: a fast on-prem ranker chooses only from the set the rules allow, and it can never skip a required item or end the session. Triage is rules only. Patient speech and every LLM stay inside the hospital; ElevenLabs only voices our own question text, at build time.</p>
 
   <figure class="flow">
-    <svg viewBox="0 0 1000 330" role="img" aria-label="Flow: the patient answers by typing or by voice through ElevenLabs speech-to-text. Answers go to the deterministic engine, which picks the next question and runs triage after every answer. An LLM side lane may only propose answers for confirmation. Output is a one-screen clinician summary, ready for FHIR. Research voice is collected after approval into an isolated store.">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="Flow: the patient answers by typing or by voice through on-prem Turkish speech-to-text. Answers go to the engine: rules compute the eligible questions, a fast on-prem ranker picks one, and rules triage after every answer. Question audio is pre-synthesised by ElevenLabs at build time. An on-prem LLM side lane may only propose answers for confirmation. Output is a one-screen clinician summary, ready for FHIR. Research voice is collected after approval into an isolated store.">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
       </defs>
@@ -68,18 +68,23 @@ td:first-child{white-space:nowrap;font-weight:600}
         <rect x="10" y="120" width="150" height="70" rx="6" fill="none" stroke="currentColor"/>
         <text x="85" y="150" text-anchor="middle" font-weight="600">Patient (web)</text>
         <text x="85" y="170" text-anchor="middle">typed or voice</text>
-        <!-- elevenlabs -->
+        <!-- on-prem stt -->
         <rect x="10" y="20" width="150" height="62" rx="6" fill="none" stroke="var(--ven)" stroke-width="2"/>
-        <text x="85" y="46" text-anchor="middle" font-weight="600" fill="var(--ven)">ElevenLabs</text>
-        <text x="85" y="65" text-anchor="middle">Scribe STT · TTS clips</text>
+        <text x="85" y="46" text-anchor="middle" font-weight="600" fill="var(--ven)">On-prem STT</text>
+        <text x="85" y="65" text-anchor="middle">Duyu or Whisper</text>
+        <!-- elevenlabs build time -->
+        <rect x="250" y="20" width="300" height="62" rx="6" fill="none" stroke="var(--ven)" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="400" y="46" text-anchor="middle" font-weight="600" fill="var(--ven)">ElevenLabs, build time only</text>
+        <text x="400" y="65" text-anchor="middle">question text → clips on hospital server</text>
+        <line x1="400" y1="84" x2="400" y2="98" stroke="var(--ven)" stroke-dasharray="3 3" marker-end="url(#ah)" color="var(--ven)"/>
         <line x1="70" y1="118" x2="70" y2="86" stroke="var(--ven)" marker-end="url(#ah)" color="var(--ven)"/>
         <line x1="100" y1="86" x2="100" y2="118" stroke="var(--ven)" marker-end="url(#ah)" color="var(--ven)"/>
-        <text x="110" y="104" font-size="12">transcript → patient edits</text>
+        <text x="110" y="104" font-size="12">transcript → edit</text>
         <!-- engine -->
         <rect x="250" y="100" width="300" height="110" rx="6" fill="none" stroke="var(--det)" stroke-width="2.5"/>
-        <text x="400" y="126" text-anchor="middle" font-weight="600" fill="var(--det)">Deterministic engine</text>
-        <text x="400" y="148" text-anchor="middle">signed pack@hash → frontier FSM</text>
-        <text x="400" y="167" text-anchor="middle">picks the next question</text>
+        <text x="400" y="126" text-anchor="middle" font-weight="600" fill="var(--det)">Engine (dept pack@hash)</text>
+        <text x="400" y="148" text-anchor="middle">rules compute the eligible set</text>
+        <text x="400" y="167" text-anchor="middle" fill="var(--llm)">fast ranker picks one (800 ms)</text>
         <text x="400" y="190" text-anchor="middle" font-weight="600" fill="var(--det)">rules triage after every answer</text>
         <line x1="162" y1="155" x2="246" y2="155" stroke="currentColor" marker-end="url(#ah)"/>
         <text x="204" y="147" text-anchor="middle" font-size="12">answer</text>
@@ -87,8 +92,8 @@ td:first-child{white-space:nowrap;font-weight:600}
         <text x="205" y="244" text-anchor="middle" font-size="12">next question</text>
         <!-- llm lane -->
         <rect x="250" y="258" width="300" height="60" rx="6" fill="none" stroke="var(--llm)" stroke-width="2" stroke-dasharray="6 4"/>
-        <text x="400" y="282" text-anchor="middle" font-weight="600" fill="var(--llm)">LLM (fenced)</text>
-        <text x="400" y="301" text-anchor="middle">narrative → proposed answers + spans</text>
+        <text x="400" y="282" text-anchor="middle" font-weight="600" fill="var(--llm)">On-prem LLM (fenced)</text>
+        <text x="400" y="301" text-anchor="middle">proposals + spans · planner adds only</text>
         <line x1="380" y1="256" x2="380" y2="214" stroke="var(--llm)" marker-end="url(#ah)" color="var(--llm)"/>
         <text x="372" y="240" text-anchor="end" font-size="12" fill="var(--llm)">CONFIRM steps only</text>
         <!-- red -->
@@ -117,7 +122,7 @@ td:first-child{white-space:nowrap;font-weight:600}
         <line x1="695" y1="192" x2="695" y2="244" stroke="currentColor" stroke-dasharray="3 4" marker-end="url(#ah)"/>
       </g>
     </svg>
-    <figcaption>One answer's path. Only rules move the patient forward or raise a RED. The LLM can only create confirmation steps. Approval and research consent are separate acts.</figcaption>
+    <figcaption>One answer's path. Rules decide what may be asked and raise any RED; the ranker only orders within that set and falls back to static order on timeout. The LLM can only create confirmation steps. No patient data leaves the hospital. Approval and research consent are separate acts.</figcaption>
   </figure>
 </section>
 
@@ -139,19 +144,19 @@ td:first-child{white-space:nowrap;font-weight:600}
 </section>
 
 <section class="band src">
-  <p>Full design, research citations and the extraction list are in <code>docs/design/previsit-mvp/SYSTEM_DESIGN.md</code> in the repository. Key evidence:
+  <p>Full design and citations are in <code>docs/design/previsit-mvp/SYSTEM_DESIGN.md</code> and <code>ROUND2_ADAPTIVE_DESIGN.md</code> in the repository. Key evidence:
   <a href="https://doi.org/10.1038/s41591-025-04176-7">Tao 2026, Nat Med RCT (−28.7 % consult time)</a> ·
   <a href="https://pubmed.ncbi.nlm.nih.gov/41663592/">Bean 2026, Nat Med (LLM-assisted disposition no better than control)</a> ·
   <a href="https://doi.org/10.2196/55099">Omaolo rules-based triage, 97.6 % safe</a> ·
   <a href="https://support.abridge.com/hc/en-us/articles/30235128433811-Verify-a-Note-With-Linked-Evidence">Abridge Linked Evidence</a> ·
-  <a href="https://elevenlabs.io/docs/eleven-agents/legal/hipaa">ElevenLabs zero-retention / BAA</a> ·
+  <a href="https://arxiv.org/abs/2608.09861">AMIE Talker/Planner split</a> ·
   <a href="https://physionet.org/content/b2ai-voice/4.0.0/">Bridge2AI-Voice consent model</a>.</p>
 </section>
 
 <script>
 {
 const C={det:'var(--det)',llm:'var(--llm)',hum:'var(--hum)',ven:'var(--ven)'};
-const LBL={det:'Rules / deterministic code',llm:'LLM-assisted (proposals only)',hum:'Human sign-off or decision',ven:'Vendor (ElevenLabs, hosted LLM)'};
+const LBL={det:'Rules / deterministic code',llm:'LLM-assisted (proposals only)',hum:'Human sign-off or decision',ven:'Vendor (ElevenLabs build-time TTS, licensed STT)'};
 const PH=['MVP-0','MVP-1','MVP-2','Post'];
 // [label, start phase 0-3, kind, prep?]
 const F=[
@@ -159,9 +164,10 @@ const F=[
   ['Hospital-branded SMS + OTP',0,'det'],['Who-for gate (adults only)',0,'det'],['Two-screen B1 consent',0,'hum'],
   ['Open narrative, about 90 s',0,'det'],['Evet / Hayır / Bilmiyorum / Anlamadım',0,'det'],['Resume link, 7 days',0,'det'],
   ['Voice ⇄ typed switch',1,'det'],['Day-of-visit re-check',3,'det']]},
- {t:'Conversation engine',d:'Frontier FSM over 9 priority classes; the order comes from the pack, not from a model.',r:[
-  ['Pack resolve, pinned to a hash',0,'det'],['Frontier FSM picks the next step',0,'det'],['Narrative → proposed answers',0,'llm'],
-  ['Proposal → one-tap CONFIRM',0,'det'],['Red-flag mention arms a probe',0,'det'],['Universal block, asked early',0,'det']]},
+ {t:'Conversation engine',d:'Constrained Adaptive Frontier: rules decide what may be asked, a ranker decides what comes next.',r:[
+  ['Department gate → signed pack',0,'det'],['Fixed core + dept red flags first',0,'det'],['Narrative → proposals + module pull',0,'llm'],
+  ['Proposal → one-tap CONFIRM',0,'det'],['Ranker in shadow (static served)',0,'llm'],['Planner adds detail, never removes',0,'llm'],
+  ['Adaptive vs fixed A/B',1,'hum'],['Safety properties P1–P10 in CI',0,'det']]},
  {t:'Triage',d:'Three-valued rules; the highest level wins; RED is verbatim and depends on location.',r:[
   ['Life-threat set, always on',0,'det'],['Pack red-flag rules',0,'det'],['Unknown → data gap, never "no"',0,'det'],
   ['RED takeover: REMOTE vs ON_SITE',0,'det'],['Staff alert, inbox in 60 s or less',0,'hum'],['YELLOW_REVIEW candidates',0,'llm'],
@@ -172,25 +178,26 @@ const F=[
  {t:'Clinician output',d:'One screen, readable in about 60 seconds; topics to discuss, never diagnoses.',r:[
   ['Triage band + rule + evidence',0,'det'],['Safety strip, never collapsed',0,'det'],['Linked evidence to patient words',0,'det'],
   ['HPI prose from the structured note',0,'llm'],['Topics to discuss (5 or fewer)',0,'llm'],['FHIR QR + Composition built',0,'det'],['EHR / e-Nabız send',3,'det']]},
- {t:'Voice',d:'ElevenLabs is the ears and the mouth; the engine stays the brain.',r:[
-  ['Turkish ASR evaluation set (HB-C10)',0,'hum',1],['Scribe RT, browser-direct token',1,'ven'],['Transcript edit before submit',1,'det'],
-  ['Red-flag answers confirmed by tap',1,'det'],['Pre-synthesised TTS clips',1,'ven'],['Second STT adapter behind a flag',1,'ven'],['Self-hosted swap',3,'det']]},
+ {t:'Voice',d:'Patient speech is heard on-prem; ElevenLabs only voices our own text, offline.',r:[
+  ['Turkish ASR evaluation set (HB-C10)',0,'hum',1],['On-prem STT: Duyu licence or Whisper',1,'ven'],['Transcript edit before submit',1,'det'],
+  ['Red-flag answers confirmed by tap',1,'det'],['ElevenLabs clips, built offline',1,'ven'],['Numbers on confirmation cards',1,'det'],['Multilingual intake (tourism)',3,'det']]},
  {t:'Research voice',d:'After approval only, opt-in, off by default, isolated store.',r:[
-  ['KAEK ethics + DPIA',1,'hum',1],['Separate consent screen',2,'hum'],['Fixed Turkish reading passage',2,'det'],
+  ['Non-interventional ethics + DPIA',1,'hum',1],['Separate consent screen',2,'hum'],['Fixed Turkish reading passage',2,'det'],
   ['Optional summary read-back',2,'det'],['Isolated project, no linkage key',2,'det'],['Withdrawal code + tombstone',2,'det'],['Suppressed after RED or sensitive flag',2,'det']]},
  {t:'Trust and operations',d:'Consent, audit and privacy are built in from the first commit.',r:[
   ['Consent ledger, hash-bound texts',0,'det'],['Hash-chained audit',0,'det'],['Envelope encryption',0,'det'],
-  ['No-PHI funnel telemetry',0,'det'],['Hazard log + safety officer',0,'hum'],['DPA / ZRM / KVKK transfer',0,'ven',1],['MDR class opinion',3,'hum']]}
+  ['No-PHI funnel telemetry',0,'det'],['Hazard log + safety officer',0,'hum'],['In-hospital data path (SBYS m.16)',0,'det'],['KAEK + TİTCK if triage shown',3,'hum']]}
 ];
 const D=[
- ['Question order','Deterministic FSM from signed packs','Adaptive and LLM questioning asked fewer red flags (Sutaria 2025); MediQ found prompting LLMs to ask questions makes them worse'],
+ ['Question order','Ranker picks within a rules-computed eligible set (CAF)','AMIE splits a fast Talker from a milestone Planner; adaptive checkers alone asked fewer red flags (Sutaria 2025), so the safety floor sits outside the model'],
+ ['Department','Department picks the pack; complaint modules pull in across departments','Epic and Phreesia assign intake by department; chest pain at an orthopaedics visit still gets the chest-pain red flags'],
  ['Triage','Rules engine only; LLM at most YELLOW_REVIEW','LLM triage under-triages 5–36 % on real ED data; LLM-assisted disposition was no better than control (Bean 2026)'],
- ['"Dynamic"','Versioned content plus narrative pre-fill with confirm','Feels adaptive without changing the safety path; old sessions can be replayed against new packs'],
- ['Voice','ElevenLabs Scribe + TTS building blocks, not Agents','Agents gives the turn loop to an LLM, so verbatim questions and RED scripts are no longer guaranteed'],
+ ['"Dynamic"','Next question depends on answers; required items always covered','Order and detail adapt; the stop rule is coverage-based and every model output is a replayable event'],
+ ['Voice','On-prem STT; ElevenLabs build-time clips only','SBYS m.16 keeps health data in Türkiye; no hyperscaler has an in-country GPU region today'],
  ['Approval','Tap per section, with TTS "read it to me"','Reading aloud is not verification, and it excludes low-literacy and older patients'],
  ['Research voice','Separate opt-in after approval, isolated store','Voice is biometric plus health data; Bridge2AI separates consent to collect from consent to share'],
  ['Output','One-screen summary now; FHIR-ready model','Abridge-style linked evidence; the existing mappers produce a Composition and a QuestionnaireResponse'],
- ['First packs','Adults: chest pain, headache, fever/respiratory, abdominal pain','Highest consequence and highest volume; children routed out until a paediatrician signs a pack']
+ ['First departments','Adults: internal medicine, cardiology, gastroenterology, neurology, orthopaedics','Highest volume and densest red flags; OB-GYN and children routed out until their packs are signed']
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('legend').innerHTML=Object.keys(LBL).map(k=>`<span><i class="sw" style="background:${C[k]}"></i>${esc(LBL[k])}</span>`).join('')+`<span><i class="sw" style="background:var(--mute);opacity:.35"></i>Preparation before use</span>`;
